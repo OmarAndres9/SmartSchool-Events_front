@@ -49,7 +49,17 @@ const Login = () => {
 
       localStorage.setItem('auth_token', response.data.token);
       localStorage.setItem('user', JSON.stringify(user));
-      navigate('/dashboard');
+
+      // Redirigir según el rol real al iniciar sesión
+      if (rolReal === 'estudiante') {
+        navigate('/estudiante/dashboard');
+      } else if (rolReal === 'acudiente' || rolReal === 'representante') {
+        navigate('/representante/dashboard');
+      } else if (rolReal === 'docente') {
+        navigate('/gestion-notas');
+      } else {
+        navigate('/dashboard');
+      }
 
     } catch (error) {
       setErrorMsg(

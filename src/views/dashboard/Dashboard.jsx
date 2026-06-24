@@ -21,22 +21,33 @@ import usuariosService from '../../services/usuariosService';
  * Antes: 3 hooks independientes → 3 rondas de red seriales (~3 s).
  * Ahora: 1 sola ronda de red → tiempo ≈ la petición más lenta (~0.8–1 s).
  */
-const useDashboardData = () => {
+const useDashboardData = (enabled = true) => {
   const [state, setState] = useState({
     eventos: [],
     notificaciones: [],
     usuarios: [],
-    loading: true,
+    loading: enabled,
     error: null,
   });
 
   const fetch = useCallback(async () => {
+    if (!enabled) return;
     setState((prev) => ({ ...prev, loading: true, error: null }));
     try {
+      // Obtener rol para evitar llamar a usuarios si no es admin (evita error 403)
+      let rol = '';
+      try {
+        const user = JSON.parse(localStorage.getItem('user'));
+        const r = user?.roles?.[0];
+        rol = (typeof r === 'string' ? r : r?.name || '').toLowerCase();
+      } catch (e) {}
+
+      const isAdmin = rol === 'admin';
+
       const [evRes, notifRes, usrRes] = await Promise.all([
         eventosService.getAll(),
         notificacionesService.getAll(),
-        usuariosService.getAll(),
+        isAdmin ? usuariosService.getAll() : Promise.resolve({ data: [] }),
       ]);
 
       const normalize = (res) => {
@@ -60,9 +71,13 @@ const useDashboardData = () => {
         error: err.response?.data?.message || err.message || 'Error al cargar el dashboard.',
       }));
     }
-  }, []);
+  }, [enabled]);
 
-  useEffect(() => { fetch(); }, [fetch]);
+  useEffect(() => {
+    if (enabled) {
+      fetch();
+    }
+  }, [fetch, enabled]);
 
   return { ...state, refetch: fetch };
 };
@@ -86,7 +101,34 @@ const TipoBadge = ({ tipo }) => {
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const { eventos, notificaciones, usuarios, loading, error, refetch } = useDashboardData();
+
+  // Obtener rol del usuario
+  const rol = useMemo(() => {
+    try {
+      const user = JSON.parse(localStorage.getItem('user'));
+      const r = user?.roles?.[0];
+      return (typeof r === 'string' ? r : r?.name || '').toLowerCase();
+    } catch {
+      return '';
+    }
+  }, []);
+
+  // Redirigir según el rol
+  const esRolRedirigido = ['estudiante', 'acudiente', 'representante'].includes(rol);
+
+  useEffect(() => {
+    if (rol === 'estudiante') {
+      navigate('/estudiante/dashboard', { replace: true });
+    } else if (rol === 'acudiente' || rol === 'representante') {
+      navigate('/representante/dashboard', { replace: true });
+    }
+  }, [rol, navigate]);
+
+  const { eventos, notificaciones, usuarios, loading, error, refetch } = useDashboardData(!esRolRedirigido);
+
+  if (esRolRedirigido) {
+    return <LoadingSpinner message="Redirigiendo a tu panel..." />;
+  }
 
   const stats = useMemo(() => {
     const ahora   = new Date();
