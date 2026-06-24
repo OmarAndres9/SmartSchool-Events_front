@@ -93,7 +93,7 @@ const DetalleEstudiante = () => {
           estudianteService.getPeriodos(),
         ]);
 
-        const ests = Array.isArray(estRes.data) ? estRes.data : Array.isArray(estRes.data?.data) ? estRes.data.data : [];
+        const ests = estRes.data?.estudiantes || (Array.isArray(estRes.data) ? estRes.data : Array.isArray(estRes.data?.data) ? estRes.data.data : []);
         const est = ests.find(e => String(e.id) === String(id));
         if (mounted.current) setEstudiante(est || null);
 

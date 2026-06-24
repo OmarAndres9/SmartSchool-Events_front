@@ -47,7 +47,7 @@ const useRepresentanteData = () => {
     setError(null);
     try {
       const res = await representanteService.getEstudiantes();
-      const data = Array.isArray(res.data) ? res.data : Array.isArray(res.data?.data) ? res.data.data : [];
+      const data = res.data?.estudiantes || (Array.isArray(res.data) ? res.data : Array.isArray(res.data?.data) ? res.data.data : []);
       if (mounted.current) setEstudiantes(data);
     } catch (err) {
       if (mounted.current) {

@@ -30,7 +30,7 @@ const useNotasRepresentante = () => {
         estudianteService.getPeriodos(),
       ]);
       if (mounted.current) {
-        const ests = Array.isArray(estRes.data) ? estRes.data : Array.isArray(estRes.data?.data) ? estRes.data.data : [];
+        const ests = estRes.data?.estudiantes || (Array.isArray(estRes.data) ? estRes.data : Array.isArray(estRes.data?.data) ? estRes.data.data : []);
         setEstudiantes(ests);
         if (ests.length > 0) setEstudianteId(String(ests[0].id));
 
