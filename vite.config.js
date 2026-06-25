@@ -5,6 +5,6 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   preview: {
-    allowedHosts:['https://smartschool-events-front-ikl6.onrender.com/']
+    allowedHosts:['smartschool-events-front-ikl6.onrender.com/']
   }
 })
